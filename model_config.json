@@ -1,0 +1,18 @@
+{
+    "model_name": "Proposed_Hybrid_Attention (EfficientNetV2-S + ConvNeXt-Small + SE)",
+    "input_size": [
+        224,
+        224
+    ],
+    "optimal_threshold": 0.25,
+    "use_tta": true,
+    "class_mapping": {
+        "0": "Organik (O)",
+        "1": "Anorganik (R)"
+    },
+    "test_accuracy": 97.02,
+    "baseline_jiska_accuracy": 94.0,
+    "improvement": "+3.02%",
+    "recall_organik": 97.64,
+    "recall_anorganik": 96.22
+}
