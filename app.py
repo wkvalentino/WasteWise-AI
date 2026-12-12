@@ -204,7 +204,7 @@ def load_model_and_config():
         "optimal_threshold": 0.25,
         "use_tta": True,
         "test_accuracy": 97.02,
-        "baseline_jiska_accuracy": 94.00
+        "baseline_pipeline_accuracy": 93.59
     }
     if os.path.exists(CONFIG_PATH):
         with open(CONFIG_PATH, "r", encoding="utf-8") as f:
@@ -251,8 +251,8 @@ with st.sidebar:
     st.divider()
     st.subheader("📊 Performa Model Uji")
     col_s1, col_s2 = st.columns(2)
-    col_s1.metric("Akurasi Uji", "97.02%", "+3.02%")
-    col_s2.metric("JISKA 2024", "94.00%", "Baseline")
+    col_s1.metric("Hybrid Usulan", "97.02%", "+3.43%")
+    col_s2.metric("Base Inception", "93.59%", "Th = 0.25")
 
     st.markdown("""
     **Arsitektur Utama:**
@@ -465,15 +465,16 @@ if selected_page == "🔍 Klasifikasi":
 # HALAMAN 2: PERBANDINGAN CONFUSION MATRIX & CLASSIFICATION REPORT
 # ==============================================================================
 elif selected_page == "📊 Perbandingan":
-    st.subheader("📊 Perbandingan Confusion Matrix: Artikel Rujukan vs. Model Usulan")
+    st.subheader("📊 Perbandingan Eksperimen: Model 1 Baseline Inception-V3 vs. Model 2 Proposed Hybrid")
     st.write(
-        "Evaluasi pada **2.513 citra uji** (1.401 Organik `O` & 1.112 Anorganik `R`) membandingkan hasil "
-        "**Augmented Model** dari artikel rujukan **Pambayun & Azhar (JISKA Vol. 9 No. 3, 2024)** "
-        "dengan **Model Usulan (`Proposed Hybrid + SE + 3-View TTA`)**."
+        "Evaluasi terkontrol (*apple-to-apple*) pada **2.513 citra uji** (1.401 Organik `O` & 1.112 Anorganik `R`) "
+        "dengan kalibrasi ambang batas yang sama (**Threshold `0.25`**) antara **Model 1 Baseline Inception-V3** "
+        "dan **Model 2 Usulan (`Proposed Hybrid + SE + 3-View TTA`)**."
     )
 
-    cm_artikel = np.array([[1356, 45],
-                           [113, 999]])
+    # Matriks dari hasil eksperimen terbaru Anda
+    cm_baseline = np.array([[1359, 42],
+                            [119, 993]])
 
     cm_model = np.array([[1368, 33],
                          [42, 1070]])
@@ -492,16 +493,16 @@ elif selected_page == "📊 Perbandingan":
     fig, axes = plt.subplots(1, 2, figsize=(13, 5.2))
 
     sns.heatmap(
-        cm_artikel, annot=format_annot(cm_artikel), fmt="", cmap="Oranges",
+        cm_baseline, annot=format_annot(cm_baseline), fmt="", cmap="Oranges",
         xticklabels=labels, yticklabels=labels, ax=axes[0],
         annot_kws={"size": 13, "weight": "bold"}, cbar=True
     )
     axes[0].set_title(
-        "1. Artikel Rujukan (JISKA 2024)\nInception-V3 (Augmented Model) | Akurasi: 94.00% (0.94)",
+        "1. Model 1: Baseline Inception-V3\n(Threshold: 0.25 | Akurasi Uji: 93.59%)",
         fontweight="bold", fontsize=11, pad=12
     )
-    axes[0].set_xlabel("Prediksi Model (Predicted label)", fontweight="bold")
-    axes[0].set_ylabel("Label Sebenarnya (True label)", fontweight="bold")
+    axes[0].set_xlabel("Prediksi Model", fontweight="bold")
+    axes[0].set_ylabel("Label Sebenarnya", fontweight="bold")
 
     sns.heatmap(
         cm_model, annot=format_annot(cm_model), fmt="", cmap="Blues",
@@ -509,18 +510,18 @@ elif selected_page == "📊 Perbandingan":
         annot_kws={"size": 13, "weight": "bold"}, cbar=True
     )
     axes[1].set_title(
-        "2. Model Usulan (Proposed Hybrid + SE)\nThreshold 0.25 + 3-View TTA | Akurasi Uji: 97.02%",
+        "2. Model 2: Proposed Hybrid + SE\n(Threshold: 0.25 + 3-View TTA | Akurasi Uji: 97.02%)",
         fontweight="bold", fontsize=11, pad=12
     )
-    axes[1].set_xlabel("Prediksi Model (Predicted label)", fontweight="bold")
-    axes[1].set_ylabel("Label Sebenarnya (True label)", fontweight="bold")
+    axes[1].set_xlabel("Prediksi Model", fontweight="bold")
+    axes[1].set_ylabel("Label Sebenarnya", fontweight="bold")
 
     plt.tight_layout()
     st.pyplot(fig)
 
     st.divider()
 
-    # Ringkasan Eksekutif (Disesuaikan dengan Classification Report Artikel: Acc 0.94, Recall O 0.97, Recall R 0.90)
+    # Ringkasan Eksekutif KPI
     st.markdown("""
     <style>
         .kpi-grid {
@@ -563,96 +564,147 @@ elif selected_page == "📊 Perbandingan":
         <div class="kpi-box">
             <div class="kpi-title">🎯 Akurasi Uji Keseluruhan</div>
             <div class="kpi-val">97.02%</div>
-            <div class="kpi-delta-good">↑ +3.02% vs Artikel (94.00%)</div>
+            <div class="kpi-delta-good">↑ +3.43% vs Baseline (93.59%)</div>
         </div>
         <div class="kpi-box">
             <div class="kpi-title">☘️ Recall Organik (O)</div>
             <div class="kpi-val">97.64%</div>
-            <div class="kpi-delta-good">↑ +0.64% vs Artikel (97.00%)</div>
+            <div class="kpi-delta-good">↑ +0.64% vs Baseline (97.00%)</div>
         </div>
         <div class="kpi-box">
             <div class="kpi-title">🔄 Recall Anorganik (R)</div>
             <div class="kpi-val">96.22%</div>
-            <div class="kpi-delta-good">↑ +6.22% vs Artikel (90.00%)</div>
+            <div class="kpi-delta-good">↑ +6.92% vs Baseline (89.30%)</div>
         </div>
         <div class="kpi-box">
             <div class="kpi-title">📉 Error Anorganik (R → O)</div>
             <div class="kpi-val">42 citra (3.78%)</div>
-            <div class="kpi-delta-good">↓ Berkurang 71 salah (dari 113)</div>
+            <div class="kpi-delta-good">↓ Berkurang 77 salah (dari 119)</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
     st.divider()
 
-    # Classification Report Informatif (Menggunakan Angka Resmi Classification Report Augmented Model)
-    st.markdown("### 📋 Classification Report Informatif (Perbandingan Detail per Kelas)")
+# ==========================================================================
+    # CLASSIFICATION REPORT LENGKAP (3-WAY BENCHMARK & AUDIT KESALAHAN)
+    # ==========================================================================
+    st.markdown("### 📋 Classification Report Lengkap (Baseline Inception-V3 vs. Model Usulan)")
     st.caption(
-        "Perbandingan langsung metrik Classification Report (Augmented Model) artikel rujukan JISKA 2024 terhadap Model Usulan pada 2.513 citra uji."
+        "Evaluasi eksak pada 2.513 citra uji (Threshold = 0.25) beserta perbandingan terhadap artikel rujukan JISKA 2024 (Akurasi: 94,00%)."
     )
 
+    # 1. Tabel Perbandingan Utama (Baseline Inception-V3 Th=0.25 vs Proposed Hybrid Th=0.25)
     df_report = pd.DataFrame({
         "Kelas / Kategori": [
             "☘️ Organik (O)",
             "🔄 Anorganik (R)",
-            "🎯 Accuracy",
+            "🎯 Accuracy (Keseluruhan)",
             "⚖️ Macro Average",
             "📊 Weighted Average"
         ],
-        "Support": [
+        "Support (Citra Uji)": [
             "1.401",
             "1.112",
             "2.513",
             "2.513",
             "2.513"
         ],
-        "Precision (Artikel → Model)": [
-            "0.92 (92.00%) → 0.9702 (97.02%) [+5.02%]",
-            "0.96 (96.00%) → 0.9701 (97.01%) [+1.01%]",
+        "Benar / Salah (Baseline → Hybrid)": [
+            "1.359 / 42 → 1.368 / 33",
+            "993 / 119 → 1.070 / 42",
+            "2.352 / 161 → 2.438 / 75",
             "—",
-            "0.94 (94.00%) → 0.9702 (97.02%) [+3.02%]",
-            "0.94 (94.00%) → 0.9702 (97.02%) [+3.02%]"
+            "—"
         ],
-        "Recall (Artikel → Model)": [
-            "0.97 (97.00%) → 0.9764 (97.64%) [+0.64%]",
-            "0.90 (90.00%) → 0.9622 (96.22%) [+6.22%]",
+        "Precision (Baseline → Hybrid)": [
+            "0.9195 (91.95%) → 0.9702 (97.02%)",
+            "0.9594 (95.94%) → 0.9701 (97.01%)",
             "—",
-            "0.93 (93.00%) → 0.9693 (96.93%) [+3.93%]",
-            "0.94 (94.00%) → 0.9702 (97.02%) [+3.02%]"
+            "0.9395 (93.95%) → 0.9702 (97.02%)",
+            "0.9372 (93.72%) → 0.9702 (97.02%)"
         ],
-        "F1-Score (Artikel → Model)": [
-            "0.94 (94.00%) → 0.9733 (97.33%) [+3.33%]",
-            "0.93 (93.00%) → 0.9661 (96.61%) [+3.61%]",
-            "0.94 (94.00%) → 0.9702 (97.02%) [+3.02%]",
-            "0.94 (94.00%) → 0.9697 (96.97%) [+2.97%]",
-            "0.94 (94.00%) → 0.9701 (97.01%) [+3.01%]"
+        "Recall (Baseline → Hybrid)": [
+            "0.9700 (97.00%) → 0.9764 (97.64%)",
+            "0.8930 (89.30%) → 0.9622 (96.22%)",
+            "—",
+            "0.9315 (93.15%) → 0.9693 (96.93%)",
+            "0.9359 (93.59%) → 0.9702 (97.02%)"
         ],
-        "Interpretasi Praktis Model Usulan": [
-            "Presisi organik melonjak +5.02% dan tetap minim salah tebak",
-            "Sensitivitas deteksi sampah daur ulang meningkat tajam (+6.22%)",
-            "Akurasi keseluruhan naik +3.02% melampaui baseline 0.94",
-            "Keseimbangan performa antar-kelas meningkat +2.97%",
-            "97 dari 100 sampah terpilah otomatis dengan benar"
+        "F1-Score (Baseline → Hybrid)": [
+            "0.9441 → 0.9733 (+0.0292)",
+            "0.9250 → 0.9661 (+0.0411)",
+            "0.9359 → 0.9702 (+0.0343)",
+            "0.9345 → 0.9697 (+0.0352)",
+            "0.9356 → 0.9701 (+0.0345)"
+        ],
+        "Selisih Kenaikan (Δ Hybrid vs Baseline)": [
+            "Prec +5.07% | Rec +0.64% | Error -21.4%",
+            "Prec +1.07% | Rec +6.92% | Error -64.7%",
+            "Akurasi +3.43% (-86 citra salah)",
+            "Prec +3.07% | Rec +3.78% | F1 +3.52%",
+            "Prec +3.30% | Rec +3.43% | F1 +3.45%"
         ]
     })
 
     st.dataframe(df_report, use_container_width=True, hide_index=True)
 
+    # 2. Ringkasan 3 Tingkat Benchmark (Literatur JISKA 2024 vs Baseline Pipeline vs Proposed Hybrid)
+    with st.expander("📚 Lihat Tabel Perbandingan 3 Tingkat (Artikel Rujukan JISKA 2024 vs. Baseline vs. Model Usulan)", expanded=True):
+        df_3way = pd.DataFrame({
+            "Model / Sumber": [
+                "1. Artikel Rujukan (Pambayun & Azhar, JISKA 2024 — Augmented)",
+                "2. Model 1: Baseline Inception-V3 (Pipeline Eksperimen, Th=0.25)",
+                "3. Model 2: Proposed Hybrid + SE + 3-View TTA (Th=0.25)"
+            ],
+            "Akurasi Uji": [
+                "94.00% (0.94)",
+                "93.59% (0.9359)",
+                "97.02% (0.9702)"
+            ],
+            "Precision (O / R)": [
+                "0.92 / 0.96",
+                "0.9195 / 0.9594",
+                "0.9702 / 0.9701"
+            ],
+            "Recall (O / R)": [
+                "0.97 / 0.90",
+                "0.9700 / 0.8930",
+                "0.9764 / 0.9622"
+            ],
+            "F1-Score (O / R)": [
+                "0.94 / 0.93",
+                "0.9441 / 0.9250",
+                "0.9733 / 0.9661"
+            ],
+            "Macro Avg F1": [
+                "0.94",
+                "0.9345",
+                "0.9697"
+            ],
+            "Weighted Avg F1": [
+                "0.94",
+                "0.9356",
+                "0.9701"
+            ]
+        })
+        st.dataframe(df_3way, use_container_width=True, hide_index=True)
+
     col_g1, col_g2 = st.columns(2, gap="large")
 
-    def plot_grouped_bar(title, artikel_vals, model_vals, color_model):
+    def plot_grouped_bar(title, baseline_vals, model_vals, color_model):
         metrik = ["Precision", "Recall", "F1-Score"]
         x = np.arange(len(metrik))
         width = 0.35
 
         fig_bar, ax_bar = plt.subplots(figsize=(6.2, 4.3))
         rects1 = ax_bar.bar(
-            x - width / 2, artikel_vals, width,
-            label="Artikel JISKA 2024 (Augmented)", color="#f97316", edgecolor="none"
+            x - width / 2, baseline_vals, width,
+            label="Baseline Inception-V3 (Th=0.25)", color="#f97316", edgecolor="none"
         )
         rects2 = ax_bar.bar(
             x + width / 2, model_vals, width,
-            label="Model Usulan (Hybrid)", color=color_model, edgecolor="none"
+            label="Proposed Hybrid (Th=0.25 + TTA)", color=color_model, edgecolor="none"
         )
 
         ax_bar.set_title(title, fontweight="bold", fontsize=11.5, pad=12)
@@ -689,7 +741,7 @@ elif selected_page == "📊 Perbandingan":
     with col_g1:
         fig_org = plot_grouped_bar(
             title="Perbandingan Metrik Kelas Organik (O)",
-            artikel_vals=[92.00, 97.00, 94.00],
+            baseline_vals=[91.95, 97.00, 94.41],
             model_vals=[97.02, 97.64, 97.33],
             color_model="#10b981"
         )
@@ -698,7 +750,7 @@ elif selected_page == "📊 Perbandingan":
     with col_g2:
         fig_anorg = plot_grouped_bar(
             title="Perbandingan Metrik Kelas Anorganik (R)",
-            artikel_vals=[96.00, 90.00, 93.00],
+            baseline_vals=[95.94, 89.30, 92.50],
             model_vals=[97.01, 96.22, 96.61],
             color_model="#2563eb"
         )
@@ -707,8 +759,8 @@ elif selected_page == "📊 Perbandingan":
     st.divider()
     st.markdown("### 🔬 Analisis Peningkatan Utama")
     st.markdown("""
-1. **Lonjakan Recall Sampah Anorganik (+6,22%):** Pada *Classification Report (Augmented Model)* artikel rujukan JISKA (2024), *Recall* sampah Anorganik (`R`) berada di angka **0.90 (90,00%)** dan *Precision* Organik (`O`) di **0.92 (92,00%)**. Model usulan berhasil mendongkrak *Recall* Anorganik menjadi **96,22%** (menyelamatkan **+71 citra** daur ulang dari salah klasifikasi) sekaligus menaikkan *Precision* Organik menjadi **97,02%**.
-2. **Peningkatan Akurasi & F1-Score di Seluruh Kategori:** Akurasi keseluruhan naik dari **0.94 (94,00%)** menjadi **97,02% (+3,02%)**, dengan F1-Score Organik meningkat dari **0.94** ke **0.9733** dan F1-Score Anorganik dari **0.93** ke **0.9661**.
-3. **Penggabungan Tekstur Lokal & Konteks Global:** Kombinasi **EfficientNetV2-S** dan **ConvNeXt-Small** dengan **SE Channel Attention** jauh lebih tangguh mengenali material reflektif maupun transparan dibanding arsitektur tunggal *Inception-V3*.
-4. **Inferensi Multi-View TTA & Kalibrasi Threshold (`0.25`):** Evaluasi 3 sudut pandang yang dipadukan dengan kalibrasi ambang batas menekan total kesalahan klasifikasi pada 2.513 data uji menjadi hanya **75 citra salah** (akurasi **97,02%**).
+1. **Bukti Eksperimental Terkontrol (*Apple-to-Apple*):** Pada *pipeline* yang sama dengan kalibrasi *threshold* identik (`0.25`), **Baseline Inception-V3** mencapai akurasi uji **93,59%** (sejalan dengan capaian literatur JISKA 2024 sebesar ~94%), sedangkan **Model Usulan (`Proposed Hybrid + SE + 3-View TTA`)** melesat ke **97,02% (+3,43%)**.
+2. **Penurunan Drastis Kesalahan Deteksi Anorganik (-77 Citra Salah):** Pada *Baseline Inception-V3*, masih terdapat **119 citra (10,70%)** sampah Anorganik (`R`) yang keliru diprediksi sebagai Organik (`O`). Arsitektur *Hybrid* berhasil menekan kesalahan tersebut menjadi hanya **42 citra (3,78%)** dan mendongkrak *Recall* Anorganik dari **89,30%** menjadi **96,22%**.
+3. **Sinergi Ekstraksi Fitur Lokal & Global:** Penggabungan **EfficientNetV2-S** (tekstur detail permukaan) dan **ConvNeXt-Small** (konteks bentuk global) yang disaring melalui **SE Channel Attention** terbukti jauh lebih tangguh mengenali objek plastik bening maupun logam reflektif dibanding arsitektur tunggal *Inception-V3*.
+4. **Stabilitas Inferensi 3-View TTA:** Rata-rata prediksi dari tiga sudut pandang (*Original, Horizontal Flip, Vertical Flip*) menekan total kesalahan keseluruhan dari **161 citra salah** pada *baseline* menjadi hanya **75 citra salah** pada model usulan.
     """)
